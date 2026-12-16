@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cik Yam Car Global Rental - Sistem Pengurusan Tempahan Kereta Sewa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER & NAVIGASI UTAMA                                              -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                <!-- Identiti Perniagaan -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-emerald-600 text-white p-2.5 rounded-2xl shadow-sm shrink-0">
+                            <i data-lucide="car-front" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                                Cik Yam Car Global Rental
+                            </h1>
+                            <p class="text-xs font-medium text-slate-500 flex items-center space-x-1.5 mt-0.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                <span id="header-current-date">Memuatkan tarikh...</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Butang Reset Data Contoh (Mobile) -->
+                    <button type="button" onclick="openResetConfirmModal()"
+                        class="md:hidden inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+                        title="Reset Data Contoh">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+
+                <!-- Tab Navigasi & Tindakan Pantas -->
+                <div class="flex items-center justify-between md:justify-end gap-2 overflow-x-auto no-scrollbar pb-0.5 md:pb-0">
+                    <nav class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 shrink-0" role="tablist">
+                        <button type="button" id="tab-btn-bookings" onclick="switchTab('bookings')"
+                            class="tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-xs">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Papan Pemuka &amp; Tempahan</span>
+                        </button>
+                        <button type="button" id="tab-btn-schedule" onclick="switchTab('schedule')"
+                            class="tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                            <i data-lucide="calendar-range" class="w-4 h-4"></i>
+                            <span>Jadual &amp; Ketersediaan</span>
+                        </button>
+                        <button type="button" id="tab-btn-cars" onclick="switchTab('cars')"
+                            class="tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                            <i data-lucide="car" class="w-4 h-4"></i>
+                            <span>Senarai Kereta</span>
+                        </button>
+                    </nav>
+
+                    <button type="button" onclick="openResetConfirmModal()"
+                        class="hidden md:inline-flex items-center space-x-1.5 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 transition-colors shrink-0 cursor-pointer"
+                        title="Reset Data Contoh ke nilai asal">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset Data Contoh</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KANDUNGAN UTAMA                                                       -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 5 KAD STATISTIK RINGKAS -->
+        <section aria-label="Ringkasan Statistik" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            <!-- 1. Jumlah Tempahan -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Jumlah Tempahan</span>
+                    <div class="p-2 rounded-xl bg-slate-100 text-slate-700">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <p id="stat-total-bookings" class="text-2xl font-extrabold text-slate-900">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Semua rekod tempahan</p>
+                </div>
+            </div>
+
+            <!-- 2. Sedang Disewa -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Sedang Disewa</span>
+                    <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <p id="stat-active-rentals" class="text-2xl font-extrabold text-emerald-600">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Status Aktif / Kunci diserahkan</p>
+                </div>
+            </div>
+
+            <!-- 3. Tempahan Akan Datang -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Akan Datang</span>
+                    <div class="p-2 rounded-xl bg-amber-100 text-amber-700">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <p id="stat-upcoming-bookings" class="text-2xl font-extrabold text-amber-600">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Menunggu / Tarikh akan tiba</p>
+                </div>
+            </div>
+
+            <!-- 4. Anggaran Hasil (RM) -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Anggaran Hasil</span>
+                    <div class="p-2 rounded-xl bg-indigo-100 text-indigo-700">
+                        <i data-lucide="wallet" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <p id="stat-estimated-revenue" class="text-2xl font-extrabold text-indigo-600">RM 0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tidak termasuk dibatalkan</p>
+                </div>
+            </div>
+
+            <!-- 5. Unit Kereta Tersedia -->
+            <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-500 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider">Unit Tersedia</span>
+                    <div class="p-2 rounded-xl bg-sky-100 text-sky-700">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div>
+                    <p id="stat-available-cars" class="text-2xl font-extrabold text-sky-600">0 / 0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Sedia untuk disewa hari ini</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- KAD PAUTAN ASING PELANGGAN (?mode=pelanggan) -->
+        <section aria-label="Pautan Tempahan Pelanggan" class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white rounded-3xl p-4 sm:p-5 shadow-md border border-emerald-700/60">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold uppercase tracking-wider">
+                        <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                        <span>Pautan Asing Pelanggan (?mode=pelanggan)</span>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-extrabold tracking-tight">Hantar Link Borang Tempahan Terus kepada Pelanggan</h2>
+                    <p class="text-xs text-emerald-100/90">Pelanggan boleh memilih kereta, menyemak tarikh kosong, memuat naik gambar IC &amp; Lesen Memandu yang sah, serta menghantar resit ke WhatsApp Admin (<strong class="text-white">016-6092590</strong>).</p>
+                    <div class="pt-1">
+                        <code id="customer-link-display" class="inline-block text-xs font-mono bg-black/30 text-emerald-200 px-3 py-1.5 rounded-xl border border-white/10 break-all">...</code>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" onclick="copyCustomerLink()"
+                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Salin Link</span>
+                    </button>
+                    <a id="customer-link-wa-share" href="#" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold shadow-xs transition-colors">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Kongsi ke WA</span>
+                    </a>
+                    <button type="button" onclick="openCustomerPortalMode(true)"
+                        class="inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Pratonton Borang Pelanggan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 1: PAPAN PEMUKA & PENGURUSAN TEMPAHAN (FOKUS UTAMA)          -->
+        <!-- ================================================================= -->
+        <section id="tab-content-bookings" class="space-y-4">
+            <!-- Bar Carian, Penapis Status & Butang Tempahan Baru -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3.5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <!-- Kotak Carian -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-booking-input" oninput="renderBookingsList()"
+                            placeholder="Cari nama pelanggan, no. telefon, model kereta atau no. plat..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                    </div>
+
+                    <!-- Butang + Tempahan Baru -->
+                    <button type="button" onclick="openBookingModal()"
+                        class="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition-all shrink-0 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>+ Tempahan Baru</span>
+                    </button>
+                </div>
+
+                <!-- Butang Penapis Status -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1 shrink-0">Status:</span>
+                    <button type="button" data-status-filter="Semua" onclick="setStatusFilter('Semua')"
+                        class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors shrink-0 cursor-pointer">
+                        Semua
+                    </button>
+                    <button type="button" data-status-filter="Menunggu" onclick="setStatusFilter('Menunggu')"
+                        class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+                        Menunggu
+                    </button>
+                    <button type="button" data-status-filter="Aktif" onclick="setStatusFilter('Aktif')"
+                        class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+                        Aktif / Sedang Disewa
+                    </button>
+                    <button type="button" data-status-filter="Selesai" onclick="setStatusFilter('Selesai')"
+                        class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+                        Selesai
+                    </button>
+                    <button type="button" data-status-filter="Dibatalkan" onclick="setStatusFilter('Dibatalkan')"
+                        class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer">
+                        Dibatalkan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Senarai Kad Tempahan -->
+            <div id="bookings-list-container" class="space-y-3.5">
+                <!-- Diisi secara dinamik oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: JADUAL & KETERSEDIAAN (GARIS MASA 14 HARI)                  -->
+        <!-- ================================================================= -->
+        <section id="tab-content-schedule" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Jadual &amp; Ketersediaan 14 Hari Akan Datang</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Semak tarikh kosong dan tarikh yang telah ditempah bagi setiap kenderaan.</p>
+                    </div>
+                    <!-- Petunjuk Warna -->
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                        <span class="inline-flex items-center space-x-1.5 text-slate-600">
+                            <span class="w-3.5 h-3.5 rounded-md bg-emerald-50 border border-emerald-200 inline-block"></span>
+                            <span>Kosong</span>
+                        </span>
+                        <span class="inline-flex items-center space-x-1.5 text-amber-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-100 border border-amber-300 inline-block"></span>
+                            <span>Menunggu</span>
+                        </span>
+                        <span class="inline-flex items-center space-x-1.5 text-rose-700">
+                            <span class="w-3.5 h-3.5 rounded-md bg-rose-100 border border-rose-300 inline-block"></span>
+                            <span>Sedang Disewa / Ditempah</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div id="schedule-timeline-container" class="overflow-x-auto border border-slate-200 rounded-2xl">
+                    <!-- Diisi secara dinamik oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: SENARAI KERETA                                             -->
+        <!-- ================================================================= -->
+        <section id="tab-content-cars" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Senarai Armada Kereta</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Urus model kenderaan, nombor plat, kadar sewaan sehari (RM), dan status semasa.</p>
+                    </div>
+                    <button type="button" onclick="openCarModal()"
+                        class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Tambah Kereta Baru</span>
+                    </button>
+                </div>
+
+                <div id="cars-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Diisi secara dinamik oleh JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER RINGKAS                                                        -->
+    <!-- ===================================================================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-700">Cik Yam Car Global Rental • Sistem Pengurusan Tempahan Kereta Sewa</p>
+            <p>Data disimpan secara automatik pada pelayar (<code class="text-slate-700 font-semibold">localStorage</code>)</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL BORANG TEMPAHAN (+ TEMPAHAN BARU / EDIT TEMPAHAN)              -->
+    <!-- ===================================================================== -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="booking-modal-title" class="text-base sm:text-lg font-extrabold">Tempahan Kereta Sewa Baru</h3>
+                    <p class="text-xs text-slate-400">Isi butiran pelanggan, tarikh sewaan, lokasi &amp; kadar</p>
+                </div>
+                <button type="button" onclick="closeBookingModal()" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="booking-edit-id">
+
+                <!-- Maklumat Pelanggan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelanggan *</label>
+                        <input type="text" id="booking-customer-name" required placeholder="Contoh: Nurul Aina binti Kamal"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. Telefon WhatsApp *</label>
+                        <input type="tel" id="booking-customer-phone" required placeholder="Contoh: 0139876543"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Pilihan Kereta & Kadar Seharian -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Model Kereta *</label>
+                        <select id="booking-car-id" required onchange="onBookingCarChanged()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <!-- Diisi oleh JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kadar Seharian (RM / Hari) *</label>
+                        <input type="number" id="booking-daily-rate" min="1" step="1" required oninput="calculateBookingSummary()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Tarikh & Masa Ambil / Pulang -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh &amp; Masa Ambil *</label>
+                        <input type="datetime-local" id="booking-pickup-dt" required onchange="calculateBookingSummary()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tarikh &amp; Masa Pulang *</label>
+                        <input type="datetime-local" id="booking-return-dt" required onchange="calculateBookingSummary()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Amaran Pertindihan Tarikh atau Ralat Tarikh -->
+                <div id="booking-conflict-alert" class="hidden rounded-2xl p-3.5 text-xs font-semibold border"></div>
+
+                <!-- Lokasi Ambil / Hantar -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi Ambil / Hantar *</label>
+                    <input type="text" id="booking-location" required placeholder="Contoh: Bandar Mentakab / Terminal Temerloh / HOSHAS"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <!-- Deposit, Status Tempahan & Catatan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Deposit (RM)</label>
+                        <input type="number" id="booking-deposit" min="0" step="1" value="50"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status Tempahan</label>
+                        <select id="booking-status" onchange="calculateBookingSummary()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Menunggu">Menunggu</option>
+                            <option value="Aktif">Aktif / Sedang Disewa</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+                    <textarea id="booking-notes" rows="2" placeholder="Contoh: Pelanggan minta hantar ke stesen KTM Mentakab jam 10 pagi..."
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                </div>
+
+                <!-- Ringkasan Pengiraan Automatik -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">Ringkasan Sewaan Automatik</p>
+                        <p id="booking-calc-breakdown" class="text-xs text-emerald-700 mt-0.5">1 Hari × RM 0 / hari</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="text-[11px] font-semibold text-emerald-700 block">Jumlah Anggaran</span>
+                        <span id="booking-calc-total" class="text-xl font-extrabold text-emerald-700">RM 0</span>
+                    </div>
+                </div>
+
+                <!-- Butang Tindakan Modal -->
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeBookingModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" id="booking-submit-btn"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-colors cursor-pointer">
+                        Simpan Tempahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL TAMBAH / EDIT KERETA                                           -->
+    <!-- ===================================================================== -->
+    <div id="car-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 id="car-modal-title" class="text-base font-extrabold">Tambah Kereta Baru</h3>
+                <button type="button" onclick="closeCarModal()" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="car-form" onsubmit="handleCarSubmit(event)" class="p-5 sm:p-6 space-y-4">
+                <input type="hidden" id="car-edit-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Model Kereta *</label>
+                    <input type="text" id="car-model-input" required placeholder="Contoh: Perodua Bezza 1.3 X (Auto)"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. Plat *</label>
+                        <input type="text" id="car-plate-input" required placeholder="Contoh: CEY 4821"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold uppercase focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kadar Sehari (RM) *</label>
+                        <input type="number" id="car-rate-input" required min="1" step="1" placeholder="120"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Status Kenderaan</label>
+                    <select id="car-status-input"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <option value="Tersedia">Tersedia</option>
+                        <option value="Servis">Servis / Penyelenggaraan</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCarModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors cursor-pointer">
+                        Simpan Kereta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PENGESAHAN PADAM / RESET (TANPA window.confirm)                -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">Sahkan Tindakan</h3>
+                    <p id="confirm-modal-desc" class="text-xs text-slate-500 mt-0.5">Adakah anda pasti ingin meneruskan?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirm-modal-action-btn"
+                    class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer">
+                    Teruskan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL SEMAKAN DOKUMEN IC & LESEN MEMANDU (ADMIN)                     -->
+    <!-- ===================================================================== -->
+    <div id="docs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+                <div>
+                    <h3 id="docs-modal-title" class="text-base sm:text-lg font-extrabold">Semakan Dokumen IC &amp; Lesen Memandu</h3>
+                    <p id="docs-modal-subtitle" class="text-xs text-slate-400">Klik gambar untuk zum masuk / keluar</p>
+                </div>
+                <button type="button" onclick="closeDocsModal()" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5 max-h-[84vh] overflow-y-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Kad IC -->
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
+                                <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Kad Pengenalan (IC)</span>
+                            </span>
+                            <button type="button" id="docs-zoom-ic-btn" onclick="toggleDocZoom('ic')"
+                                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                Zum 1.5x
+                            </button>
+                        </div>
+                        <div id="docs-ic-container" class="rounded-xl overflow-auto max-h-80 bg-slate-200/70 border border-slate-200 flex items-center justify-center p-2">
+                            <!-- Diisi oleh JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kad Lesen Memandu -->
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center space-x-1.5">
+                                <i data-lucide="credit-card" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Lesen Memandu Sah</span>
+                            </span>
+                            <button type="button" id="docs-zoom-license-btn" onclick="toggleDocZoom('license')"
+                                class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                Zum 1.5x
+                            </button>
+                        </div>
+                        <div id="docs-license-container" class="rounded-xl overflow-auto max-h-80 bg-slate-200/70 border border-slate-200 flex items-center justify-center p-2">
+                            <!-- Diisi oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeDocsModal()"
+                        class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+                        Tutup Semakan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL ASING BORANG TEMPAHAN PELANGGAN (?mode=pelanggan)             -->
+    <!-- ===================================================================== -->
+    <div id="customer-portal-view" class="hidden min-h-screen bg-gradient-to-b from-emerald-50/70 via-slate-50 to-slate-100 flex flex-col">
+        <!-- Header Pelanggan -->
+        <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-emerald-600 text-white p-2.5 rounded-2xl shadow-xs shrink-0">
+                        <i data-lucide="car-front" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Cik Yam Car Global Rental</h1>
+                        <p class="text-xs text-slate-500 font-medium">Borang Tempahan Kereta Sewa Dalam Talian</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="https://wa.me/60166092590" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#25D366] hover:bg-[#1ebe5d] text-white transition-colors">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">WhatsApp Admin</span>
+                        <span class="sm:hidden">WA</span>
+                    </a>
+                    <button type="button" id="exit-customer-preview-btn" onclick="exitCustomerPortalMode()"
+                        class="hidden inline-flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Kembali ke Admin</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Kandungan Borang Pelanggan -->
+        <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+            <div id="customer-form-card" class="bg-white rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden">
+                <div class="bg-emerald-700 text-white px-6 py-5">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-emerald-900/50 px-2.5 py-0.5 rounded-full text-emerald-100 mb-1.5">
+                        Langkah Mudah &amp; Pantas
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">Tempah Kereta Sewa Anda</h2>
+                    <p class="text-xs sm:text-sm text-emerald-100 mt-1">Lengkapkan butiran di bawah serta muat naik gambar Kad Pengenalan (IC) dan Lesen Memandu yang sah.</p>
+                </div>
+
+                <form id="customer-booking-form" onsubmit="handleCustomerBookingSubmit(event)" class="p-5 sm:p-7 space-y-5">
+                    <!-- Butiran Pelanggan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Penuh (Seperti di IC) *</label>
+                            <input type="text" id="cust-name" required placeholder="Contoh: Ahmad Faris bin Mohd"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">No. Telefon WhatsApp *</label>
+                            <input type="tel" id="cust-phone" required placeholder="Contoh: 0123456789"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Pilih Kereta -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Model Kereta *</label>
+                        <select id="cust-car-id" required onchange="calculateCustomerSummary()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <!-- Diisi oleh JS -->
+                        </select>
+                    </div>
+
+                    <!-- Tarikh & Masa Ambil / Pulang -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarikh &amp; Masa Ambil *</label>
+                            <input type="datetime-local" id="cust-pickup-dt" required onchange="calculateCustomerSummary()"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tarikh &amp; Masa Pulang *</label>
+                            <input type="datetime-local" id="cust-return-dt" required onchange="calculateCustomerSummary()"
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Amaran / Sekatan Pertindihan Jadual Pelanggan -->
+                    <div id="cust-conflict-alert" class="hidden rounded-2xl p-3.5 text-xs font-semibold border"></div>
+
+                    <!-- Lokasi Ambil / Hantar -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi Ambil / Hantar *</label>
+                        <select id="cust-location-preset" onchange="onCustomerLocationPresetChange()"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none mb-2">
+                            <option value="Bandar Mentakab">Bandar Mentakab</option>
+                            <option value="Bandar Temerloh">Bandar Temerloh</option>
+                            <option value="Terminal Sentral Temerloh">Terminal Sentral Temerloh</option>
+                            <option value="Stesen KTM Mentakab">Stesen KTM Mentakab</option>
+                            <option value="Hospital Sultan Haji Ahmad Shah (HOSHAS)">Hospital Sultan Haji Ahmad Shah (HOSHAS)</option>
+                            <option value="Lain-lain (Nyatakan Alamat)">Lain-lain (Nyatakan Alamat)</option>
+                        </select>
+                        <input type="text" id="cust-location-custom" required value="Bandar Mentakab"
+                            placeholder="Nyatakan lokasi tepat atau alamat penghantaran..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <!-- Muat Naik Gambar IC & Lesen Memandu Sah -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900 flex items-center space-x-1.5">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Muat Naik Dokumen Pengenalan &amp; Lesen Memandu (Wajib)</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Format JPG, PNG atau WEBP (maksimum 5MB setiap fail). Gambar akan dimampatkan secara automatik untuk paparan pantas.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Kad Pengenalan (IC) -->
+                            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="cust-ic-file" class="text-xs font-extrabold text-slate-800">1. Gambar Kad Pengenalan (IC) *</label>
+                                    <span id="cust-ic-status" class="text-[11px] font-bold text-slate-400">Belum dipilih</span>
+                                </div>
+
+                                <div id="cust-ic-dropzone"
+                                    ondragover="handleDocDragOver(event, 'ic')"
+                                    ondragleave="handleDocDragLeave(event, 'ic')"
+                                    ondrop="handleDocDrop(event, 'ic')"
+                                    class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-3 text-center transition-colors bg-slate-50/60">
+                                    <input type="file" id="cust-ic-file" accept="image/jpeg,image/png,image/webp"
+                                        onchange="handleDocFileChange(event, 'ic')" class="hidden">
+                                    <div id="cust-ic-placeholder" class="space-y-1.5 py-2">
+                                        <i data-lucide="camera" class="w-6 h-6 text-emerald-600 mx-auto"></i>
+                                        <p class="text-xs font-bold text-slate-700">Klik atau seret gambar IC ke sini</p>
+                                        <p class="text-[11px] text-slate-400">Kamera / Galeri • JPG, PNG, WEBP</p>
+                                        <button type="button" onclick="document.getElementById('cust-ic-file').click()"
+                                            class="mt-1 inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Pilih Gambar IC</span>
+                                        </button>
+                                    </div>
+
+                                    <div id="cust-ic-preview-box" class="hidden space-y-2">
+                                        <img id="cust-ic-preview-img" src="" alt="Pratinjau Kad Pengenalan"
+                                            onerror="this.onerror=null;this.src='https://placehold.co/400x250/e2e8f0/334155?text=Pratinjau+IC';"
+                                            class="w-full h-36 object-cover rounded-lg border border-slate-200">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <button type="button" onclick="document.getElementById('cust-ic-file').click()"
+                                                class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                                                Tukar
+                                            </button>
+                                            <button type="button" onclick="clearCustomerDoc('ic')"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 cursor-pointer">
+                                                Buang
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Lesen Memandu -->
+                            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="cust-license-file" class="text-xs font-extrabold text-slate-800">2. Gambar Lesen Memandu Sah *</label>
+                                    <span id="cust-license-status" class="text-[11px] font-bold text-slate-400">Belum dipilih</span>
+                                </div>
+
+                                <div id="cust-license-dropzone"
+                                    ondragover="handleDocDragOver(event, 'license')"
+                                    ondragleave="handleDocDragLeave(event, 'license')"
+                                    ondrop="handleDocDrop(event, 'license')"
+                                    class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-3 text-center transition-colors bg-slate-50/60">
+                                    <input type="file" id="cust-license-file" accept="image/jpeg,image/png,image/webp"
+                                        onchange="handleDocFileChange(event, 'license')" class="hidden">
+                                    <div id="cust-license-placeholder" class="space-y-1.5 py-2">
+                                        <i data-lucide="credit-card" class="w-6 h-6 text-indigo-600 mx-auto"></i>
+                                        <p class="text-xs font-bold text-slate-700">Klik atau seret gambar Lesen ke sini</p>
+                                        <p class="text-[11px] text-slate-400">Kamera / Galeri • JPG, PNG, WEBP</p>
+                                        <button type="button" onclick="document.getElementById('cust-license-file').click()"
+                                            class="mt-1 inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                            <span>Pilih Gambar Lesen</span>
+                                        </button>
+                                    </div>
+
+                                    <div id="cust-license-preview-box" class="hidden space-y-2">
+                                        <img id="cust-license-preview-img" src="" alt="Pratinjau Lesen Memandu"
+                                            onerror="this.onerror=null;this.src='https://placehold.co/400x250/e2e8f0/334155?text=Pratinjau+Lesen';"
+                                            class="w-full h-36 object-cover rounded-lg border border-slate-200">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <button type="button" onclick="document.getElementById('cust-license-file').click()"
+                                                class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                                                Tukar
+                                            </button>
+                                            <button type="button" onclick="clearCustomerDoc('license')"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 cursor-pointer">
+                                                Buang
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Pengesahan Wajib Penyewa -->
+                        <label class="flex items-start space-x-2.5 pt-1 cursor-pointer select-none">
+                            <input type="checkbox" id="cust-doc-declaration" required
+                                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-700 leading-relaxed">
+                                Saya mengesahkan bahawa gambar <strong>Kad Pengenalan (IC)</strong> dan <strong>Lesen Memandu</strong> yang dimuat naik adalah <strong>sah, masih aktif, jelas dibaca, serta milik pemandu sebenar</strong> yang akan memandu kenderaan sewa.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Catatan Tambahan -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Tambahan (Pilihan)</label>
+                        <textarea id="cust-notes" rows="2" placeholder="Contoh: Tiba jam 2 petang, perlukan resit atau pertanyaan khusus..."
+                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                    </div>
+
+                    <!-- Ringkasan Pengiraan Automatik Pelanggan -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-900">Anggaran Kos Sewaan</p>
+                            <p id="cust-calc-breakdown" class="text-xs text-emerald-800 mt-0.5">1 Hari × RM 0 / hari</p>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <span class="text-[11px] font-semibold text-emerald-700 block">Jumlah Sewaan</span>
+                            <span id="cust-calc-total" class="text-2xl font-extrabold text-emerald-700">RM 0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="cust-submit-btn"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-extrabold shadow-md transition-all flex items-center justify-center space-x-2 cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Hantar Tempahan &amp; Jana Resit</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Skrin Resit Selepas Tempahan Dihantar -->
+            <div id="customer-receipt-card" class="hidden bg-white rounded-3xl border border-emerald-200 shadow-lg p-6 sm:p-8 space-y-5">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Tempahan Diterima (Menunggu Pengesahan)</span>
+                        <h2 class="text-xl font-extrabold text-slate-900">Resit Tempahan Kereta Sewa</h2>
+                    </div>
+                </div>
+
+                <div id="customer-receipt-details" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm text-slate-700">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Pratinjau Gambar IC & Lesen pada Resit -->
+                <div id="customer-receipt-docs" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                    <a id="customer-receipt-wa-btn" href="#" target="_blank" rel="noopener noreferrer"
+                        class="flex-1 inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-sm font-extrabold shadow-sm transition-colors">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Hantar Resit ke WhatsApp Admin (016-6092590)</span>
+                    </a>
+                    <button type="button" onclick="resetCustomerFormForNewBooking()"
+                        class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+                        Buat Tempahan Lain
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NOTIFIKASI TOAST                                                     -->
+    <!-- ===================================================================== -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center space-x-2.5 border border-slate-700">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">Berjaya</span>
+    </div>
+
+    <script>
+        // =====================================================================
+        // KUNCI STORAN & DATA CONTOH AWAL
+        // =====================================================================
+        const STORAGE_KEYS = {
+            CARS: 'cik_yam_car_global_rental_cars_v1',
+            BOOKINGS: 'cik_yam_car_global_rental_bookings_v1'
+        };
+        const ADMIN_WHATSAPP_NUMBER = '60166092590';
+        const MAX_DOC_FILE_BYTES = 5 * 1024 * 1024;
+        const ALLOWED_DOC_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+        function createInitialCars() {
+            return [
+                { id: 'car-saga-13', model: 'Proton Saga VVT 1.3 (Auto)', plate: 'CEY 2145', rate: 110, status: 'Tersedia' },
+                { id: 'car-axia-10', model: 'Perodua Axia 1.0 G (Auto)', plate: 'CEH 8832', rate: 95, status: 'Tersedia' },
+                { id: 'car-bezza-10', model: 'Perodua Bezza 1.0 G (Auto)', plate: 'CFB 5091', rate: 115, status: 'Tersedia' },
+                { id: 'car-bezza-13', model: 'Perodua Bezza 1.3 X (Auto)', plate: 'CFM 7319', rate: 130, status: 'Tersedia' }
+            ];
+        }
+
+        function createInitialBookings() {
+            const now = new Date();
+            const atOffset = (dayOffset, hour, minute = 0) => {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour, minute, 0);
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            };
+
+            return [
+                {
+                    id: 'bk-101',
+                    customerName: 'Muhammad Hafiz bin Rosli',
+                    customerPhone: '0129456123',
+                    carId: 'car-saga-13',
+                    carModel: 'Proton Saga VVT 1.3 (Auto)',
+                    carPlate: 'CEY 2145',
+                    pickupDateTime: atOffset(-1, 10, 0),
+                    returnDateTime: atOffset(2, 10, 0),
+                    pickupLocation: 'Bandar Mentakab',
+                    dailyRate: 110,
+                    totalDays: 3,
+                    totalPrice: 330,
+                    deposit: 100,
+                    bookingStatus: 'Aktif',
+                    notes: 'Penyewa tetap kawasan Mentakab, kereta diserahkan dalam keadaan bersih.'
+                },
+                {
+                    id: 'bk-102',
+                    customerName: 'Farahiyah binti Zulkifli',
+                    customerPhone: '0178823410',
+                    carId: 'car-bezza-13',
+                    carModel: 'Perodua Bezza 1.3 X (Auto)',
+                    carPlate: 'CFM 7319',
+                    pickupDateTime: atOffset(1, 9, 30),
+                    returnDateTime: atOffset(4, 9, 30),
+                    pickupLocation: 'Terminal Sentral Temerloh',
+                    dailyRate: 130,
+                    totalDays: 3,
+                    totalPrice: 390,
+                    deposit: 100,
+                    bookingStatus: 'Menunggu',
+                    notes: 'Perlu hantar ke Terminal Temerloh sebelum jam 10:00 pagi.'
+                },
+                {
+                    id: 'bk-103',
+                    customerName: 'Daniel Hakim bin Azman',
+                    customerPhone: '0195541208',
+                    carId: 'car-axia-10',
+                    carModel: 'Perodua Axia 1.0 G (Auto)',
+                    carPlate: 'CEH 8832',
+                    pickupDateTime: atOffset(3, 14, 0),
+                    returnDateTime: atOffset(5, 14, 0),
+                    pickupLocation: 'Stesen KTM Mentakab',
+                    dailyRate: 95,
+                    totalDays: 2,
+                    totalPrice: 190,
+                    deposit: 50,
+                    bookingStatus: 'Menunggu',
+                    notes: 'Tiba dengan tren ETS dari KL Sentral.'
+                },
+                {
+                    id: 'bk-104',
+                    customerName: 'Siti Rohani binti Ismail',
+                    customerPhone: '01134987621',
+                    carId: 'car-bezza-10',
+                    carModel: 'Perodua Bezza 1.0 G (Auto)',
+                    carPlate: 'CFB 5091',
+                    pickupDateTime: atOffset(-5, 8, 0),
+                    returnDateTime: atOffset(-2, 18, 0),
+                    pickupLocation: 'Hospital Sultan Haji Ahmad Shah (HOSHAS)',
+                    dailyRate: 115,
+                    totalDays: 4,
+                    totalPrice: 460,
+                    deposit: 100,
+                    bookingStatus: 'Selesai',
+                    source: 'Admin',
+                    icImage: null,
+                    licenseImage: null,
+                    notes: 'Pulang tepat masa, minyak diisi penuh & bayaran selesai.'
+                }
+            ];
+        }
+
+        // =====================================================================
+        // STATE APLIKASI
+        // =====================================================================
+        const state = {
+            cars: [],
+            bookings: [],
+            activeTab: 'bookings',
+            statusFilter: 'Semua',
+            hasDateConflict: false,
+            customerHasDateConflict: false,
+            isCustomerMode: false,
+            isCustomerPreviewFromAdmin: false,
+            customerDocs: {
+                ic: null,
+                license: null
+            },
+            docZoom: {
+                ic: false,
+                license: false
+            },
+            pendingConfirmCallback: null,
+            toastTimer: null
+        };
+
+        function loadFromStorage() {
+            try {
+                const rawCars = localStorage.getItem(STORAGE_KEYS.CARS);
+                const rawBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+
+                state.cars = rawCars ? JSON.parse(rawCars) : createInitialCars();
+                state.bookings = rawBookings ? JSON.parse(rawBookings) : createInitialBookings();
+
+                if (!Array.isArray(state.cars) || state.cars.length === 0) {
+                    state.cars = createInitialCars();
+                }
+                if (!Array.isArray(state.bookings)) {
+                    state.bookings = createInitialBookings();
+                }
+                saveToStorage();
+            } catch (err) {
+                console.error('Ralat membaca localStorage:', err);
+                state.cars = createInitialCars();
+                state.bookings = createInitialBookings();
+            }
+        }
+
+        function saveToStorage(options = {}) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CARS, JSON.stringify(state.cars));
+                localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+                return true;
+            } catch (err) {
+                console.error('Ralat menyimpan ke localStorage:', err);
+                if (options.stripDocsOnQuota && Array.isArray(state.bookings)) {
+                    try {
+                        const stripped = state.bookings.map(b => ({
+                            ...b,
+                            icImage: null,
+                            licenseImage: null
+                        }));
+                        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(stripped));
+                        state.bookings = stripped;
+                        showToast('Storan penuh: Tempahan disimpan tanpa gambar dokumen besar.');
+                        return true;
+                    } catch (fallbackErr) {
+                        console.error('Ralat storan fallback:', fallbackErr);
+                    }
+                }
+                showToast('Amaran: Storan pelayar penuh. Gagal menyimpan data.');
+                return false;
+            }
+        }
+
+        // =====================================================================
+        // PAUTAN ASING PELANGGAN (?mode=pelanggan) & MOD PAPARAN
+        // =====================================================================
+        function getCustomerPortalUrl() {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('mode', 'pelanggan');
+                return url.toString();
+            } catch (_) {
+                return '?mode=pelanggan';
+            }
+        }
+
+        function updateCustomerLinkCard() {
+            const linkEl = document.getElementById('customer-link-display');
+            const waShareEl = document.getElementById('customer-link-wa-share');
+            const customerUrl = getCustomerPortalUrl();
+
+            if (linkEl) linkEl.textContent = customerUrl;
+            if (waShareEl) {
+                const shareText = `Salam, sila isi borang tempahan kereta sewa *Cik Yam Car Global Rental* melalui pautan berikut:\n${customerUrl}`;
+                waShareEl.href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+            }
+        }
+
+        function copyCustomerLink() {
+            const customerUrl = getCustomerPortalUrl();
+            let copied = false;
+
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = customerUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, tempInput.value.length);
+                copied = document.execCommand('copy');
+                document.body.removeChild(tempInput);
+            } catch (_) {
+                copied = false;
+            }
+
+            if (copied) {
+                showToast('Pautan borang pelanggan berjaya disalin!');
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(customerUrl)
+                    .then(() => showToast('Pautan borang pelanggan berjaya disalin!'))
+                    .catch(() => showToast('Sila salin pautan yang tertera secara manual.'));
+            } else {
+                showToast('Sila salin pautan yang tertera secara manual.');
+            }
+        }
+
+        function applyViewMode() {
+            const header = document.querySelector('body > header');
+            const main = document.querySelector('body > main');
+            const footer = document.querySelector('body > footer');
+            const customerPortal = document.getElementById('customer-portal-view');
+            const exitBtn = document.getElementById('exit-customer-preview-btn');
+
+            if (state.isCustomerMode) {
+                if (header) header.classList.add('hidden');
+                if (main) main.classList.add('hidden');
+                if (footer) footer.classList.add('hidden');
+                if (customerPortal) customerPortal.classList.remove('hidden');
+                if (exitBtn) {
+                    exitBtn.classList.toggle('hidden', !state.isCustomerPreviewFromAdmin);
+                }
+                initCustomerFormDefaults();
+            } else {
+                if (header) header.classList.remove('hidden');
+                if (main) main.classList.remove('hidden');
+                if (footer) footer.classList.remove('hidden');
+                if (customerPortal) customerPortal.classList.add('hidden');
+                updateCustomerLinkCard();
+                renderAll();
+            }
+            lucide.createIcons();
+        }
+
+        function openCustomerPortalMode(fromAdmin = false) {
+            state.isCustomerMode = true;
+            state.isCustomerPreviewFromAdmin = Boolean(fromAdmin);
+            applyViewMode();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitCustomerPortalMode() {
+            state.isCustomerMode = false;
+            state.isCustomerPreviewFromAdmin = false;
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.get('mode') === 'pelanggan') {
+                    url.searchParams.delete('mode');
+                    window.history.replaceState({}, '', url.toString());
+                }
+            } catch (_) {
+                // Abaikan jika URL tidak menyokong replaceState
+            }
+            applyViewMode();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // FORMAT TARIKH, MASA & TELEFON WHATSAPP
+        // =====================================================================
+        function updateHeaderDate() {
+            const el = document.getElementById('header-current-date');
+            if (!el) return;
+            const now = new Date();
+            el.textContent = now.toLocaleDateString('ms-MY', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function formatDateTimeDisplay(dtStr) {
+            if (!dtStr) return '-';
+            const d = new Date(dtStr);
+            if (isNaN(d.getTime())) return dtStr;
+            const datePart = d.toLocaleDateString('ms-MY', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            const timePart = d.toLocaleTimeString('ms-MY', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+            return `${datePart}, ${timePart}`;
+        }
+
+        function formatWaPhone(phone) {
+            let digits = String(phone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) {
+                digits = '60' + digits.slice(1);
+            } else if (!digits.startsWith('60') && digits.length <= 10) {
+                digits = '60' + digits;
+            }
+            return digits;
+        }
+
+        function toDateKey(dateObj) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+        }
+
+        function toLocalInputValue(dateObj) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+        }
+
+        // =====================================================================
+        // NAVIGASI TAB & PENAPIS STATUS
+        // =====================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            const tabs = ['bookings', 'schedule', 'cars'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const section = document.getElementById(`tab-content-${t}`);
+                if (t === tabName) {
+                    btn.className = 'tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-2xs';
+                    section.classList.remove('hidden');
+                } else {
+                    btn.className = 'tab-btn flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                    section.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'schedule') renderScheduleTimeline();
+            if (tabName === 'cars') renderCarsGrid();
+            lucide.createIcons();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                if (btn.dataset.statusFilter === status) {
+                    btn.className = 'status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors shrink-0 cursor-pointer';
+                } else {
+                    btn.className = 'status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0 cursor-pointer';
+                }
+            });
+            renderBookingsList();
+        }
+
+        // =====================================================================
+        // KAD STATISTIK RINGKAS
+        // =====================================================================
+        function renderStats() {
+            const totalBookings = state.bookings.length;
+            const activeRentals = state.bookings.filter(b => b.bookingStatus === 'Aktif').length;
+            const upcomingBookings = state.bookings.filter(b => b.bookingStatus === 'Menunggu').length;
+
+            const estimatedRevenue = state.bookings
+                .filter(b => b.bookingStatus !== 'Dibatalkan')
+                .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+
+            const activeCarIds = new Set(
+                state.bookings.filter(b => b.bookingStatus === 'Aktif').map(b => b.carId)
+            );
+            const availableCars = state.cars.filter(c => c.status === 'Tersedia' && !activeCarIds.has(c.id)).length;
+
+            document.getElementById('stat-total-bookings').textContent = totalBookings;
+            document.getElementById('stat-active-rentals').textContent = activeRentals;
+            document.getElementById('stat-upcoming-bookings').textContent = upcomingBookings;
+            document.getElementById('stat-estimated-revenue').textContent = `RM ${estimatedRevenue.toLocaleString('ms-MY')}`;
+            document.getElementById('stat-available-cars').textContent = `${availableCars} / ${state.cars.length}`;
+        }
+
+        // =====================================================================
+        // SENARAI & PENGURUSAN TEMPAHAN
+        // =====================================================================
+        function getStatusBadgeHtml(status) {
+            switch (status) {
+                case 'Aktif':
+                    return '<span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span><span>Aktif / Sedang Disewa</span></span>';
+                case 'Menunggu':
+                    return '<span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Menunggu</span></span>';
+                case 'Selesai':
+                    return '<span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200"><span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span><span>Selesai</span></span>';
+                case 'Dibatalkan':
+                    return '<span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span><span>Dibatalkan</span></span>';
+                default:
+                    return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${status}</span>`;
+            }
+        }
+
+        function buildWhatsAppUrl(booking) {
+            const phone = formatWaPhone(booking.customerPhone);
+            const isActive = booking.bookingStatus === 'Aktif';
+            const intro = isActive
+                ? `Salam *${booking.customerName}*, peringatan mesra mengenai sewaan kereta anda bersama *Cik Yam Car Global Rental*.`
+                : `Salam *${booking.customerName}*, berikut ialah maklumat tempahan kereta sewa anda bersama *Cik Yam Car Global Rental*:`;
+
+            const message = [
+                intro,
+                '',
+                `• *Kereta:* ${booking.carModel} (${booking.carPlate || '-'})`,
+                `• *Ambil:* ${formatDateTimeDisplay(booking.pickupDateTime)}`,
+                `• *Pulang:* ${formatDateTimeDisplay(booking.returnDateTime)}`,
+                `• *Lokasi:* ${booking.pickupLocation || '-'}`,
+                `• *Tempoh:* ${booking.totalDays} hari (RM ${booking.dailyRate}/hari)`,
+                `• *Jumlah Sewa:* RM ${Number(booking.totalPrice || 0).toLocaleString('ms-MY')}`,
+                `• *Deposit:* RM ${Number(booking.deposit || 0).toLocaleString('ms-MY')}`,
+                `• *Status:* ${booking.bookingStatus}`,
+                '',
+                'Terima kasih kerana menyewa dengan *Cik Yam Car Global Rental*.'
+            ].join('\n');
+
+            return phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+                : `https://wa.me/?text=${encodeURIComponent(message)}`;
+        }
+
+        function buildAdminReceiptWhatsAppUrl(booking) {
+            const hasDocs = Boolean(booking.icImage && booking.licenseImage);
+            const message = [
+                'Salam Admin *Cik Yam Car Global Rental*, saya telah menghantar tempahan melalui Borang Pelanggan:',
+                '',
+                `• *ID Tempahan:* ${booking.id}`,
+                `• *Nama:* ${booking.customerName}`,
+                `• *No. WhatsApp:* ${booking.customerPhone}`,
+                `• *Kereta:* ${booking.carModel} (${booking.carPlate || '-'})`,
+                `• *Ambil:* ${formatDateTimeDisplay(booking.pickupDateTime)}`,
+                `• *Pulang:* ${formatDateTimeDisplay(booking.returnDateTime)}`,
+                `• *Lokasi:* ${booking.pickupLocation || '-'}`,
+                `• *Tempoh:* ${booking.totalDays} hari (RM ${booking.dailyRate}/hari)`,
+                `• *Anggaran Sewa:* RM ${Number(booking.totalPrice || 0).toLocaleString('ms-MY')}`,
+                `• *Dokumen IC & Lesen:* ${hasDocs ? 'Telah dimuat naik dalam sistem tempahan' : 'Akan disemak'}`,
+                booking.notes ? `• *Catatan:* ${booking.notes}` : '',
+                '',
+                'Mohon semakan dan pengesahan tempahan. Terima kasih.'
+            ].filter(Boolean).join('\n');
+
+            return `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        }
+
+        function renderBookingsList() {
+            const container = document.getElementById('bookings-list-container');
+            const query = (document.getElementById('search-booking-input')?.value || '').trim().toLowerCase();
+
+            const filtered = state.bookings.filter(b => {
+                const matchesStatus = state.statusFilter === 'Semua' || b.bookingStatus === state.statusFilter;
+                if (!matchesStatus) return false;
+                if (!query) return true;
+
+                const hay = [
+                    b.customerName,
+                    b.customerPhone,
+                    b.carModel,
+                    b.carPlate,
+                    b.pickupLocation,
+                    b.notes
+                ].join(' ').toLowerCase();
+                return hay.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="calendar-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">Tiada tempahan ditemui</p>
+                        <p class="text-xs text-slate-500">Cuba ubah kata kunci carian atau penapis status, atau klik <strong>+ Tempahan Baru</strong>.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(b => {
+                const waUrl = buildWhatsAppUrl(b);
+                const waLabel = b.bookingStatus === 'Aktif' ? 'Peringatan WA' : 'WhatsApp';
+                const isOnline = b.source === 'Borang Online';
+                const hasDocs = Boolean(b.icImage || b.licenseImage);
+
+                const sourceBadge = isOnline
+                    ? '<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200"><i data-lucide="globe" class="w-3 h-3"></i><span>Borang Online</span></span>'
+                    : '';
+
+                const docBadge = hasDocs
+                    ? `<button type="button" onclick="openDocsModal('${b.id}')" class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer"><i data-lucide="file-check-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>Lihat IC &amp; Lesen</span></button>`
+                    : '<span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200"><i data-lucide="file-question" class="w-3 h-3"></i><span>Tiada Dokumen</span></span>';
+
+                let quickStatusBtn = '';
+                if (b.bookingStatus === 'Menunggu') {
+                    quickStatusBtn = `
+                        <button type="button" onclick="quickChangeBookingStatus('${b.id}', 'Aktif')"
+                            class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span>Sahkan &amp; Serah Kunci</span>
+                        </button>
+                    `;
+                } else if (b.bookingStatus === 'Aktif') {
+                    quickStatusBtn = `
+                        <button type="button" onclick="quickChangeBookingStatus('${b.id}', 'Selesai')"
+                            class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer">
+                            <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                            <span>Tandakan Selesai</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <!-- Maklumat Utama Tempahan -->
+                            <div class="space-y-2.5 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(b.customerName)}</h3>
+                                    <span class="inline-flex items-center space-x-1 text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                                        <i data-lucide="phone" class="w-3 h-3 text-slate-500"></i>
+                                        <span>${escapeHtml(b.customerPhone)}</span>
+                                    </span>
+                                    ${getStatusBadgeHtml(b.bookingStatus)}
+                                    ${sourceBadge}
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 text-xs text-slate-600">
+                                    <div class="flex items-center space-x-1.5">
+                                        <i data-lucide="car" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                        <span class="font-bold text-slate-800">${escapeHtml(b.carModel)}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono font-bold text-slate-700">${escapeHtml(b.carPlate || '-')}</span>
+                                    </div>
+
+                                    <div class="flex items-center space-x-1.5">
+                                        <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                                        <span class="truncate" title="${escapeHtml(b.pickupLocation || '-')}">${escapeHtml(b.pickupLocation || '-')}</span>
+                                    </div>
+
+                                    <div class="flex items-center space-x-1.5">
+                                        <i data-lucide="banknote" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                                        <span>Jumlah: <strong class="text-slate-900">RM ${Number(b.totalPrice || 0).toLocaleString('ms-MY')}</strong> (${b.totalDays} hari) • Deposit: <strong class="text-slate-800">RM ${Number(b.deposit || 0).toLocaleString('ms-MY')}</strong></span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                        <div>
+                                            <span class="text-slate-400 font-semibold">Ambil:</span>
+                                            <span class="font-bold text-slate-800 ml-1">${formatDateTimeDisplay(b.pickupDateTime)}</span>
+                                        </div>
+                                        <div class="text-slate-300 hidden sm:inline">→</div>
+                                        <div>
+                                            <span class="text-slate-400 font-semibold">Pulang:</span>
+                                            <span class="font-bold text-slate-800 ml-1">${formatDateTimeDisplay(b.returnDateTime)}</span>
+                                        </div>
+                                    </div>
+                                    <div>${docBadge}</div>
+                                </div>
+
+                                ${b.notes ? `<p class="text-xs text-slate-500 italic bg-amber-50/50 border-l-2 border-amber-300 pl-2.5 py-1 rounded-r-lg">${escapeHtml(b.notes)}</p>` : ''}
+                            </div>
+
+                            <!-- Butang Tindakan -->
+                            <div class="flex flex-wrap items-center gap-2 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+                                ${quickStatusBtn}
+
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-2xs transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>${waLabel}</span>
+                                </a>
+
+                                <button type="button" onclick="openBookingModal('${b.id}')"
+                                    class="inline-flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                                    title="Edit Tempahan">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    <span>Edit</span>
+                                </button>
+
+                                <button type="button" onclick="confirmDeleteBooking('${b.id}')"
+                                    class="inline-flex items-center space-x-1 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer"
+                                    title="Padam Tempahan">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    <span>Padam</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function quickChangeBookingStatus(bookingId, newStatus) {
+            const idx = state.bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            state.bookings[idx].bookingStatus = newStatus;
+            saveToStorage();
+            renderAll();
+            showToast(`Status tempahan dikemas kini kepada "${newStatus}".`);
+        }
+
+        function confirmDeleteBooking(bookingId) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            openConfirmModal(
+                'Padam Tempahan',
+                `Adakah anda pasti ingin memadam tempahan milik ${booking.customerName} (${booking.carModel})?`,
+                () => {
+                    state.bookings = state.bookings.filter(b => b.id !== bookingId);
+                    saveToStorage();
+                    renderAll();
+                    showToast('Tempahan telah dipadam.');
+                }
+            );
+        }
+
+        // =====================================================================
+        // MODAL BORANG TEMPAHAN, PENGIRAAN & SEMAKAN PERTINDIHAN TARIKH
+        // =====================================================================
+        function populateBookingCarSelect(selectedCarId = null) {
+            const select = document.getElementById('booking-car-id');
+            select.innerHTML = state.cars.map(c => {
+                const statusTag = c.status === 'Servis' ? ' [SERVIS]' : '';
+                return `<option value="${c.id}" data-rate="${c.rate}">${escapeHtml(c.model)} (${escapeHtml(c.plate)}) - RM${c.rate}/hari${statusTag}</option>`;
+            }).join('');
+
+            if (selectedCarId && state.cars.some(c => c.id === selectedCarId)) {
+                select.value = selectedCarId;
+            } else if (state.cars.length > 0) {
+                select.value = state.cars[0].id;
+            }
+        }
+
+        function openBookingModal(bookingId = null) {
+            const form = document.getElementById('booking-form');
+            form.reset();
+            state.hasDateConflict = false;
+
+            const alertEl = document.getElementById('booking-conflict-alert');
+            alertEl.classList.add('hidden');
+            alertEl.textContent = '';
+
+            if (bookingId) {
+                const b = state.bookings.find(x => x.id === bookingId);
+                if (!b) return;
+
+                document.getElementById('booking-modal-title').textContent = 'Kemaskini Tempahan';
+                document.getElementById('booking-edit-id').value = b.id;
+                document.getElementById('booking-customer-name').value = b.customerName || '';
+                document.getElementById('booking-customer-phone').value = b.customerPhone || '';
+                populateBookingCarSelect(b.carId);
+                document.getElementById('booking-daily-rate').value = b.dailyRate || 100;
+                document.getElementById('booking-pickup-dt').value = b.pickupDateTime || '';
+                document.getElementById('booking-return-dt').value = b.returnDateTime || '';
+                document.getElementById('booking-location').value = b.pickupLocation || '';
+                document.getElementById('booking-deposit').value = b.deposit ?? 50;
+                document.getElementById('booking-status').value = b.bookingStatus || 'Menunggu';
+                document.getElementById('booking-notes').value = b.notes || '';
+            } else {
+                const now = new Date();
+                const pickup = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0);
+                const ret = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 9, 0);
+
+                document.getElementById('booking-modal-title').textContent = 'Tempahan Kereta Sewa Baru';
+                document.getElementById('booking-edit-id').value = '';
+                populateBookingCarSelect();
+                const firstCar = state.cars[0];
+                document.getElementById('booking-daily-rate').value = firstCar ? firstCar.rate : 100;
+                document.getElementById('booking-pickup-dt').value = toLocalInputValue(pickup);
+                document.getElementById('booking-return-dt').value = toLocalInputValue(ret);
+                document.getElementById('booking-deposit').value = 50;
+                document.getElementById('booking-status').value = 'Menunggu';
+            }
+
+            calculateBookingSummary();
+            document.getElementById('booking-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+        }
+
+        function onBookingCarChanged() {
+            const select = document.getElementById('booking-car-id');
+            const selectedOption = select.options[select.selectedIndex];
+            if (selectedOption && selectedOption.dataset.rate) {
+                document.getElementById('booking-daily-rate').value = selectedOption.dataset.rate;
+            }
+            calculateBookingSummary();
+        }
+
+        function calculateBookingSummary() {
+            const carId = document.getElementById('booking-car-id').value;
+            const rate = Math.max(0, Number(document.getElementById('booking-daily-rate').value) || 0);
+            const pickupStr = document.getElementById('booking-pickup-dt').value;
+            const returnStr = document.getElementById('booking-return-dt').value;
+            const editId = document.getElementById('booking-edit-id').value;
+            const statusVal = document.getElementById('booking-status').value;
+
+            const alertEl = document.getElementById('booking-conflict-alert');
+            const submitBtn = document.getElementById('booking-submit-btn');
+
+            let totalDays = 1;
+            let dateRangeInvalid = false;
+
+            if (pickupStr && returnStr) {
+                const start = new Date(pickupStr);
+                const end = new Date(returnStr);
+                const diffMs = end.getTime() - start.getTime();
+
+                if (isNaN(start.getTime()) || isNaN(end.getTime()) || diffMs <= 0) {
+                    dateRangeInvalid = true;
+                    totalDays = 0;
+                } else {
+                    const hours = diffMs / (1000 * 60 * 60);
+                    totalDays = Math.max(1, Math.ceil(hours / 24));
+                }
+            }
+
+            const totalPrice = totalDays * rate;
+            document.getElementById('booking-calc-breakdown').textContent = dateRangeInvalid
+                ? 'Tarikh pulang mesti selepas tarikh ambil'
+                : `${totalDays} Hari × RM ${rate.toLocaleString('ms-MY')} / hari`;
+            document.getElementById('booking-calc-total').textContent = `RM ${totalPrice.toLocaleString('ms-MY')}`;
+
+            // Semak pertindihan tarikh untuk kereta yang sama (tempahan Menunggu / Aktif)
+            state.hasDateConflict = false;
+            let conflictItem = null;
+
+            if (!dateRangeInvalid && pickupStr && returnStr && carId && statusVal !== 'Dibatalkan') {
+                const newStart = new Date(pickupStr).getTime();
+                const newEnd = new Date(returnStr).getTime();
+
+                conflictItem = state.bookings.find(b => {
+                    if (editId && b.id === editId) return false;
+                    if (b.carId !== carId) return false;
+                    if (b.bookingStatus !== 'Menunggu' && b.bookingStatus !== 'Aktif') return false;
+
+                    const existingStart = new Date(b.pickupDateTime).getTime();
+                    const existingEnd = new Date(b.returnDateTime).getTime();
+                    if (isNaN(existingStart) || isNaN(existingEnd)) return false;
+
+                    return newStart < existingEnd && newEnd > existingStart;
+                });
+
+                if (conflictItem) {
+                    state.hasDateConflict = true;
+                }
+            }
+
+            if (dateRangeInvalid) {
+                alertEl.className = 'rounded-2xl p-3.5 text-xs font-semibold border bg-rose-50 text-rose-800 border-rose-200';
+                alertEl.textContent = 'Tarikh & masa pulang tidak sah. Pastikan masa pulang lebih lewat daripada masa ambil.';
+                alertEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (state.hasDateConflict && conflictItem) {
+                alertEl.className = 'rounded-2xl p-3.5 text-xs font-semibold border bg-amber-50 text-amber-900 border-amber-300';
+                alertEl.textContent = `Amaran Pertindihan Tarikh: Kereta ini telah ditempah oleh ${conflictItem.customerName} (${formatDateTimeDisplay(conflictItem.pickupDateTime)} hingga ${formatDateTimeDisplay(conflictItem.returnDateTime)}). Sila pilih tarikh atau kereta lain.`;
+                alertEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                alertEl.classList.add('hidden');
+                alertEl.textContent = '';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            return { totalDays, totalPrice, dateRangeInvalid };
+        }
+
+        function handleBookingSubmit(e) {
+            e.preventDefault();
+            const calc = calculateBookingSummary();
+            if (calc.dateRangeInvalid || state.hasDateConflict) {
+                showToast('Sila perbetulkan tarikh atau pertindihan jadual terlebih dahulu.');
+                return;
+            }
+
+            const carId = document.getElementById('booking-car-id').value;
+            const car = state.cars.find(c => c.id === carId);
+            if (!car) {
+                showToast('Sila pilih model kereta yang sah.');
+                return;
+            }
+
+            const editId = document.getElementById('booking-edit-id').value;
+            const rate = Math.max(1, Number(document.getElementById('booking-daily-rate').value) || car.rate);
+            const deposit = Math.max(0, Number(document.getElementById('booking-deposit').value) || 0);
+
+            const record = {
+                id: editId || ('bk-' + Date.now()),
+                customerName: document.getElementById('booking-customer-name').value.trim(),
+                customerPhone: document.getElementById('booking-customer-phone').value.trim(),
+                carId: car.id,
+                carModel: car.model,
+                carPlate: car.plate,
+                pickupDateTime: document.getElementById('booking-pickup-dt').value,
+                returnDateTime: document.getElementById('booking-return-dt').value,
+                pickupLocation: document.getElementById('booking-location').value.trim(),
+                dailyRate: rate,
+                totalDays: calc.totalDays,
+                totalPrice: calc.totalDays * rate,
+                deposit,
+                bookingStatus: document.getElementById('booking-status').value,
+                source: editId ? (state.bookings.find(b => b.id === editId)?.source || 'Admin') : 'Admin',
+                icImage: editId ? (state.bookings.find(b => b.id === editId)?.icImage || null) : null,
+                licenseImage: editId ? (state.bookings.find(b => b.id === editId)?.licenseImage || null) : null,
+                notes: document.getElementById('booking-notes').value.trim()
+            };
+
+            if (editId) {
+                const idx = state.bookings.findIndex(b => b.id === editId);
+                if (idx !== -1) state.bookings[idx] = record;
+                showToast('Tempahan berjaya dikemas kini.');
+            } else {
+                state.bookings.unshift(record);
+                showToast('Tempahan baru berjaya disimpan.');
+            }
+
+            saveToStorage();
+            closeBookingModal();
+            renderAll();
+        }
+
+        // =====================================================================
+        // MODAL SEMAKAN DOKUMEN IC & LESEN MEMANDU (ADMIN)
+        // =====================================================================
+        function openDocsModal(bookingId) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            state.docZoom = { ic: false, license: false };
+            document.getElementById('docs-modal-title').textContent = `Dokumen Penyewa: ${booking.customerName}`;
+            document.getElementById('docs-modal-subtitle').textContent = `${booking.carModel} (${booking.carPlate || '-'}) • ${booking.customerPhone}`;
+
+            const icContainer = document.getElementById('docs-ic-container');
+            const licenseContainer = document.getElementById('docs-license-container');
+
+            icContainer.innerHTML = booking.icImage
+                ? `<img id="docs-img-ic" src="${booking.icImage}" alt="Kad Pengenalan ${escapeHtml(booking.customerName)}" onclick="toggleDocZoom('ic')" class="max-w-full max-h-72 object-contain rounded-lg transition-transform duration-200 cursor-zoom-in">`
+                : `<p class="text-xs text-slate-500 py-10">Tiada gambar Kad Pengenalan dilampirkan.</p>`;
+
+            licenseContainer.innerHTML = booking.licenseImage
+                ? `<img id="docs-img-license" src="${booking.licenseImage}" alt="Lesen Memandu ${escapeHtml(booking.customerName)}" onclick="toggleDocZoom('license')" class="max-w-full max-h-72 object-contain rounded-lg transition-transform duration-200 cursor-zoom-in">`
+                : `<p class="text-xs text-slate-500 py-10">Tiada gambar Lesen Memandu dilampirkan.</p>`;
+
+            document.getElementById('docs-zoom-ic-btn').textContent = 'Zum 1.5x';
+            document.getElementById('docs-zoom-license-btn').textContent = 'Zum 1.5x';
+
+            document.getElementById('docs-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDocsModal() {
+            document.getElementById('docs-modal').classList.add('hidden');
+        }
+
+        function toggleDocZoom(kind) {
+            const current = Boolean(state.docZoom[kind]);
+            state.docZoom[kind] = !current;
+            const imgEl = document.getElementById(`docs-img-${kind}`);
+            const btnEl = document.getElementById(`docs-zoom-${kind}-btn`);
+
+            if (imgEl) {
+                if (state.docZoom[kind]) {
+                    imgEl.style.transform = 'scale(1.5)';
+                    imgEl.style.transformOrigin = 'center center';
+                    imgEl.classList.remove('cursor-zoom-in');
+                    imgEl.classList.add('cursor-zoom-out');
+                } else {
+                    imgEl.style.transform = 'scale(1)';
+                    imgEl.classList.remove('cursor-zoom-out');
+                    imgEl.classList.add('cursor-zoom-in');
+                }
+            }
+            if (btnEl) {
+                btnEl.textContent = state.docZoom[kind] ? 'Saiz Asal' : 'Zum 1.5x';
+            }
+        }
+
+        // =====================================================================
+        // BORANG TEMPAHAN PELANGGAN, PEMAMPATAN DOKUMEN & RESIT WHATSAPP
+        // =====================================================================
+        function initCustomerFormDefaults() {
+            const select = document.getElementById('cust-car-id');
+            if (select) {
+                select.innerHTML = state.cars.map(c => {
+                    const disabledAttr = c.status === 'Servis' ? 'disabled' : '';
+                    const suffix = c.status === 'Servis' ? ' (Sedang Servis)' : ` - RM${c.rate}/hari`;
+                    return `<option value="${c.id}" ${disabledAttr}>${escapeHtml(c.model)} (${escapeHtml(c.plate)})${suffix}</option>`;
+                }).join('');
+
+                const availableCar = state.cars.find(c => c.status !== 'Servis') || state.cars[0];
+                if (availableCar) select.value = availableCar.id;
+            }
+
+            const pickupInput = document.getElementById('cust-pickup-dt');
+            const returnInput = document.getElementById('cust-return-dt');
+            if (pickupInput && !pickupInput.value) {
+                const now = new Date();
+                pickupInput.value = toLocalInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0));
+            }
+            if (returnInput && !returnInput.value) {
+                const now = new Date();
+                returnInput.value = toLocalInputValue(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 9, 0));
+            }
+
+            calculateCustomerSummary();
+        }
+
+        function onCustomerLocationPresetChange() {
+            const preset = document.getElementById('cust-location-preset').value;
+            const customInput = document.getElementById('cust-location-custom');
+            if (preset === 'Lain-lain (Nyatakan Alamat)') {
+                customInput.value = '';
+                customInput.placeholder = 'Taipkan alamat penuh / lokasi penghantaran...';
+                customInput.focus();
+            } else {
+                customInput.value = preset;
+            }
+        }
+
+        function calculateCustomerSummary() {
+            const carId = document.getElementById('cust-car-id').value;
+            const pickupStr = document.getElementById('cust-pickup-dt').value;
+            const returnStr = document.getElementById('cust-return-dt').value;
+            const alertEl = document.getElementById('cust-conflict-alert');
+            const submitBtn = document.getElementById('cust-submit-btn');
+
+            const car = state.cars.find(c => c.id === carId);
+            const rate = car ? Number(car.rate) || 0 : 0;
+
+            let totalDays = 1;
+            let dateInvalid = false;
+
+            if (pickupStr && returnStr) {
+                const s = new Date(pickupStr);
+                const e = new Date(returnStr);
+                const diffMs = e.getTime() - s.getTime();
+                if (isNaN(s.getTime()) || isNaN(e.getTime()) || diffMs <= 0) {
+                    dateInvalid = true;
+                    totalDays = 0;
+                } else {
+                    totalDays = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+                }
+            }
+
+            const totalPrice = totalDays * rate;
+            const breakdownEl = document.getElementById('cust-calc-breakdown');
+            const totalEl = document.getElementById('cust-calc-total');
+            if (breakdownEl) {
+                breakdownEl.textContent = dateInvalid
+                    ? 'Tarikh pulang mesti selepas tarikh ambil'
+                    : `${totalDays} Hari × RM ${rate.toLocaleString('ms-MY')} / hari`;
+            }
+            if (totalEl) {
+                totalEl.textContent = `RM ${totalPrice.toLocaleString('ms-MY')}`;
+            }
+
+            state.customerHasDateConflict = false;
+            let conflictItem = null;
+
+            if (!dateInvalid && pickupStr && returnStr && carId) {
+                const newStart = new Date(pickupStr).getTime();
+                const newEnd = new Date(returnStr).getTime();
+
+                conflictItem = state.bookings.find(b => {
+                    if (b.carId !== carId) return false;
+                    if (b.bookingStatus !== 'Menunggu' && b.bookingStatus !== 'Aktif') return false;
+                    const es = new Date(b.pickupDateTime).getTime();
+                    const ee = new Date(b.returnDateTime).getTime();
+                    if (isNaN(es) || isNaN(ee)) return false;
+                    return newStart < ee && newEnd > es;
+                });
+
+                if (conflictItem) state.customerHasDateConflict = true;
+            }
+
+            if (dateInvalid) {
+                alertEl.className = 'rounded-2xl p-3.5 text-xs font-semibold border bg-rose-50 text-rose-800 border-rose-200';
+                alertEl.textContent = 'Sila pastikan tarikh & masa pulang adalah selepas tarikh & masa ambil.';
+                alertEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (state.customerHasDateConflict && conflictItem) {
+                alertEl.className = 'rounded-2xl p-3.5 text-xs font-semibold border bg-amber-50 text-amber-900 border-amber-300';
+                alertEl.textContent = `Tarikh Bertindih: Kereta ini telah ditempah pada ${formatDateTimeDisplay(conflictItem.pickupDateTime)} hingga ${formatDateTimeDisplay(conflictItem.returnDateTime)}. Sila pilih tarikh atau model kereta lain.`;
+                alertEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                alertEl.classList.add('hidden');
+                alertEl.textContent = '';
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            return { totalDays, totalPrice, dateInvalid };
+        }
+
+        function handleDocDragOver(e, kind) {
+            e.preventDefault();
+            const zone = document.getElementById(`cust-${kind}-dropzone`);
+            if (zone) zone.classList.add('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function handleDocDragLeave(e, kind) {
+            e.preventDefault();
+            const zone = document.getElementById(`cust-${kind}-dropzone`);
+            if (zone) zone.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function handleDocDrop(e, kind) {
+            e.preventDefault();
+            handleDocDragLeave(e, kind);
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) processCustomerDocFile(file, kind);
+        }
+
+        function handleDocFileChange(e, kind) {
+            const file = e.target && e.target.files && e.target.files[0];
+            if (file) processCustomerDocFile(file, kind);
+        }
+
+        function compressImageDataUrl(file, maxWidth = 1024, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca fail gambar.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Format gambar tidak sah.'));
+                    img.onload = () => {
+                        try {
+                            let width = img.width;
+                            let height = img.height;
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const compressed = canvas.toDataURL('image/jpeg', quality);
+                            resolve(compressed);
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function processCustomerDocFile(file, kind) {
+            if (!ALLOWED_DOC_TYPES.includes(file.type)) {
+                showToast('Sila muat naik gambar format JPG, PNG atau WEBP sahaja.');
+                return;
+            }
+            if (file.size > MAX_DOC_FILE_BYTES) {
+                showToast('Saiz gambar melebihi had 5MB. Sila pilih gambar lebih kecil.');
+                return;
+            }
+
+            try {
+                const dataUrl = await compressImageDataUrl(file, 1024, 0.72);
+                state.customerDocs[kind] = dataUrl;
+                renderCustomerDocPreview(kind, dataUrl);
+                showToast(kind === 'ic' ? 'Gambar Kad Pengenalan dimuat naik.' : 'Gambar Lesen Memandu dimuat naik.');
+            } catch (err) {
+                console.error('Ralat memproses gambar:', err);
+                showToast('Gagal memproses gambar. Sila cuba gambar lain.');
+            }
+        }
+
+        function renderCustomerDocPreview(kind, dataUrl) {
+            const placeholder = document.getElementById(`cust-${kind}-placeholder`);
+            const previewBox = document.getElementById(`cust-${kind}-preview-box`);
+            const previewImg = document.getElementById(`cust-${kind}-preview-img`);
+            const statusEl = document.getElementById(`cust-${kind}-status`);
+
+            if (dataUrl) {
+                if (placeholder) placeholder.classList.add('hidden');
+                if (previewBox) previewBox.classList.remove('hidden');
+                if (previewImg) previewImg.src = dataUrl;
+                if (statusEl) {
+                    statusEl.textContent = 'Sedia ✓';
+                    statusEl.className = 'text-[11px] font-bold text-emerald-600';
+                }
+            } else {
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (previewBox) previewBox.classList.add('hidden');
+                if (previewImg) previewImg.src = '';
+                if (statusEl) {
+                    statusEl.textContent = 'Belum dipilih';
+                    statusEl.className = 'text-[11px] font-bold text-slate-400';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function clearCustomerDoc(kind) {
+            state.customerDocs[kind] = null;
+            const inputEl = document.getElementById(`cust-${kind}-file`);
+            if (inputEl) inputEl.value = '';
+            renderCustomerDocPreview(kind, null);
+        }
+
+        function handleCustomerBookingSubmit(e) {
+            e.preventDefault();
+            const calc = calculateCustomerSummary();
+            if (calc.dateInvalid || state.customerHasDateConflict) {
+                showToast('Sila semak tarikh atau pertindihan jadual kereta.');
+                return;
+            }
+
+            if (!state.customerDocs.ic || !state.customerDocs.license) {
+                showToast('Sila muat naik gambar Kad Pengenalan (IC) dan Lesen Memandu yang sah.');
+                return;
+            }
+
+            const declared = document.getElementById('cust-doc-declaration')?.checked;
+            if (!declared) {
+                showToast('Sila tanda kotak pengesahan kesahihan IC & Lesen Memandu.');
+                return;
+            }
+
+            const carId = document.getElementById('cust-car-id').value;
+            const car = state.cars.find(c => c.id === carId);
+            if (!car) {
+                showToast('Sila pilih kereta yang sah.');
+                return;
+            }
+
+            const newBooking = {
+                id: 'BK-' + Date.now().toString().slice(-6),
+                customerName: document.getElementById('cust-name').value.trim(),
+                customerPhone: document.getElementById('cust-phone').value.trim(),
+                carId: car.id,
+                carModel: car.model,
+                carPlate: car.plate,
+                pickupDateTime: document.getElementById('cust-pickup-dt').value,
+                returnDateTime: document.getElementById('cust-return-dt').value,
+                pickupLocation: document.getElementById('cust-location-custom').value.trim(),
+                dailyRate: Number(car.rate) || 0,
+                totalDays: calc.totalDays,
+                totalPrice: calc.totalPrice,
+                deposit: 50,
+                bookingStatus: 'Menunggu',
+                source: 'Borang Online',
+                icImage: state.customerDocs.ic,
+                licenseImage: state.customerDocs.license,
+                notes: document.getElementById('cust-notes').value.trim()
+            };
+
+            state.bookings.unshift(newBooking);
+            saveToStorage({ stripDocsOnQuota: true });
+
+            renderCustomerReceipt(newBooking);
+            showToast('Tempahan anda telah dihantar! Resit sedia untuk dihantar ke WhatsApp Admin.');
+        }
+
+        function renderCustomerReceipt(booking) {
+            const formCard = document.getElementById('customer-form-card');
+            const receiptCard = document.getElementById('customer-receipt-card');
+            const detailsEl = document.getElementById('customer-receipt-details');
+            const docsEl = document.getElementById('customer-receipt-docs');
+            const waBtn = document.getElementById('customer-receipt-wa-btn');
+
+            detailsEl.innerHTML = `
+                <div class="flex justify-between gap-2"><span class="text-slate-500">ID Tempahan:</span><span class="font-mono font-extrabold text-slate-900">${escapeHtml(booking.id)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Nama Penyewa:</span><span class="font-bold text-slate-900">${escapeHtml(booking.customerName)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">No. WhatsApp:</span><span class="font-semibold text-slate-800">${escapeHtml(booking.customerPhone)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Kenderaan:</span><span class="font-bold text-slate-900">${escapeHtml(booking.carModel)} (${escapeHtml(booking.carPlate || '-')})</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Ambil:</span><span class="font-semibold text-slate-800">${formatDateTimeDisplay(booking.pickupDateTime)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Pulang:</span><span class="font-semibold text-slate-800">${formatDateTimeDisplay(booking.returnDateTime)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-slate-500">Lokasi:</span><span class="font-semibold text-slate-800">${escapeHtml(booking.pickupLocation)}</span></div>
+                <div class="flex justify-between gap-2 pt-2 border-t border-slate-200"><span class="font-bold text-slate-700">Anggaran Sewaan (${booking.totalDays} hari):</span><span class="text-base font-extrabold text-emerald-700">RM ${Number(booking.totalPrice || 0).toLocaleString('ms-MY')}</span></div>
+            `;
+
+            docsEl.innerHTML = `
+                <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-1.5">
+                    <p class="text-xs font-extrabold text-slate-700">Kad Pengenalan (IC)</p>
+                    <img src="${booking.icImage}" alt="Resit IC" onerror="this.onerror=null;this.src='https://placehold.co/400x220/e2e8f0/334155?text=IC';" class="w-full h-36 object-cover rounded-xl border border-slate-200">
+                </div>
+                <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50 space-y-1.5">
+                    <p class="text-xs font-extrabold text-slate-700">Lesen Memandu Sah</p>
+                    <img src="${booking.licenseImage}" alt="Resit Lesen Memandu" onerror="this.onerror=null;this.src='https://placehold.co/400x220/e2e8f0/334155?text=Lesen';" class="w-full h-36 object-cover rounded-xl border border-slate-200">
+                </div>
+            `;
+
+            if (waBtn) {
+                waBtn.href = buildAdminReceiptWhatsAppUrl(booking);
+            }
+
+            if (formCard) formCard.classList.add('hidden');
+            if (receiptCard) receiptCard.classList.remove('hidden');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetCustomerFormForNewBooking() {
+            const form = document.getElementById('customer-booking-form');
+            if (form) form.reset();
+            clearCustomerDoc('ic');
+            clearCustomerDoc('license');
+            document.getElementById('cust-location-custom').value = 'Bandar Mentakab';
+
+            const formCard = document.getElementById('customer-form-card');
+            const receiptCard = document.getElementById('customer-receipt-card');
+            if (receiptCard) receiptCard.classList.add('hidden');
+            if (formCard) formCard.classList.remove('hidden');
+
+            initCustomerFormDefaults();
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // RESET DATA CONTOH, MODAL PENGESAHAN & TOAST
+        // =====================================================================
+        function openResetConfirmModal() {
+            openConfirmModal(
+                'Reset Data Contoh',
+                'Tindakan ini akan mengembalikan senarai kereta dan tempahan contoh asal serta menggantikan perubahan semasa dalam pelayar.',
+                () => {
+                    state.cars = createInitialCars();
+                    state.bookings = createInitialBookings();
+                    saveToStorage();
+                    renderAll();
+                    showToast('Data contoh telah dikembalikan kepada asal.');
+                }
+            );
+        }
+
+        function openConfirmModal(title, desc, onConfirm) {
+            state.pendingConfirmCallback = onConfirm;
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-desc').textContent = desc;
+            const btn = document.getElementById('confirm-modal-action-btn');
+            btn.onclick = () => {
+                const cb = state.pendingConfirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            state.pendingConfirmCallback = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            banner.classList.remove('hidden');
+            lucide.createIcons();
+
+            if (state.toastTimer) clearTimeout(state.toastTimer);
+            state.toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderAll() {
+            renderStats();
+            renderBookingsList();
+            if (state.activeTab === 'schedule') renderScheduleTimeline();
+            if (state.activeTab === 'cars') renderCarsGrid();
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // INISIALISASI APLIKASI
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateHeaderDate();
+            loadFromStorage();
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('mode') === 'pelanggan') {
+                    state.isCustomerMode = true;
+                    state.isCustomerPreviewFromAdmin = false;
+                }
+            } catch (_) {
+                state.isCustomerMode = false;
+            }
+
+            applyViewMode();
+        });
+    </script>
+</body>
+</html>
